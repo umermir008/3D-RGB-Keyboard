@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D RGB Keyboard Showcase</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js (Lazy loaded for performance) -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+    
+    <!-- GSAP -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-pink': '#ff0080',
+                        'neon-blue': '#00d4ff',
+                        'neon-green': '#00ff88',
+                        'neon-purple': '#8000ff',
+                        'deep-black': '#000000',
+                        'charcoal': '#1a1a1a'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-deep-black text-white overflow-hidden h-screen">
+    
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 bg-deep-black z-50 flex items-center justify-center">
+        <div class="text-center">
+            <div class="loading-spinner w-16 h-16 border-4 border-neon-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p class="text-neon-blue text-lg">Loading 3D Keyboard...</p>
+        </div>
+    </div>
+
+    <!-- Parallax Background -->
+    <div id="background-stars" class="fixed inset-0 z-0"></div>
+    
+    <!-- Header UI Overlay -->
+    <header class="fixed top-0 left-0 right-0 z-40 p-6 flex justify-between items-center">
+        <!-- Logo/Title (neutral) -->
+        <div class="logo text-2xl font-bold bg-gradient-to-r from-neon-pink to-neon-blue bg-clip-text text-transparent">
+            3D RGB Keyboard
+        </div>
+        
+        <!-- CTA Button -->
+        <button id="cta-button" class="bg-gradient-to-r from-neon-pink to-neon-purple px-6 py-3 rounded-full font-semibold hover:scale-105 transition-transform duration-300 shadow-lg">
+            Customize
+        </button>
+    </header>
+
+    <!-- Main 3D Viewport -->
+    <main class="relative w-full h-full">
+        <!-- 3D Canvas Container -->
+        <div id="canvas-container" class="w-full h-full relative">
+            <canvas id="three-canvas" 
+                    role="img" 
+                    aria-label="3D keyboard showcase with interactive RGB lighting and rotation controls"
+                    class="w-full h-full outline-none">
+            </canvas>
+        </div>
+        
+        <!-- Mobile/Fallback Image -->
+        <div id="fallback-container" class="hidden w-full h-full flex items-center justify-center relative bg-gradient-to-br from-charcoal to-deep-black">
+            <img id="fallback-image" 
+                 src="assets/images/hero-fallback.jpg" 
+                 alt="RGB keyboard showcase"
+                 onerror="this.style.display='none'"
+                 class="max-w-4xl max-h-4xl object-contain shadow-2xl">
+            <button id="view-3d-toggle" class="absolute bottom-8 bg-neon-blue text-deep-black px-6 py-3 rounded-full font-semibold hover:scale-105 transition-transform">
+                View 3D Model
+            </button>
+        </div>
+        
+        <!-- Error State -->
+        <div id="error-container" class="hidden w-full h-full flex items-center justify-center flex-col text-center">
+            <div class="max-w-md">
+                <h2 class="text-2xl font-bold text-neon-pink mb-4">3D Viewer Not Available</h2>
+                <p class="text-gray-400 mb-6">Your device doesn't support 3D graphics. A static image can be shown instead.</p>
+                <img src="assets/images/mobile-fallback.jpg" 
+                     alt="Keyboard image" 
+                     onerror="this.style.display='none'"
+                     class="w-full rounded-lg shadow-xl mb-4">
+                <button onclick="location.reload()" class="bg-neon-blue text-deep-black px-6 py-3 rounded-full font-semibold hover:scale-105 transition-transform">
+                    Retry 3D View
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Control Panel -->
+    <div id="control-panel" class="fixed bottom-6 right-6 z-40 flex flex-col gap-3">
+        <!-- Auto-Rotate Toggle -->
+        <button id="auto-rotate-toggle" 
+                class="control-btn bg-charcoal/80 backdrop-blur-sm p-3 rounded-full border border-neon-blue/30 hover:border-neon-blue transition-colors"
+                aria-label="Toggle automatic rotation"
+                title="Auto-Rotate">
+            <svg class="w-6 h-6 text-neon-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+        </button>
+        
+        <!-- Lighting Mode Toggle -->
+        <button id="lighting-toggle" 
+                class="control-btn bg-charcoal/80 backdrop-blur-sm p-3 rounded-full border border-neon-pink/30 hover:border-neon-pink transition-colors"
+                aria-label="Toggle lighting mode"
+                title="RGB Lighting">
+            <svg class="w-6 h-6 text-neon-pink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+            </svg>
+        </button>
+        
+        <!-- Reset View -->
+        <button id="reset-view" 
+                class="control-btn bg-charcoal/80 backdrop-blur-sm p-3 rounded-full border border-neon-green/30 hover:border-neon-green transition-colors"
+                aria-label="Reset camera view"
+                title="Reset View">
+            <svg class="w-6 h-6 text-neon-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a9 9 0 019 9 9 9 0 019-9M9 12l2 2 4-4"></path>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="fixed bottom-0 left-0 right-0 z-30 p-6 flex justify-between items-center text-sm text-gray-400">
+        <div class="flex gap-6">
+            <a href="#specs" class="hover:text-neon-blue transition-colors">Specifications</a>
+            <a href="#support" class="hover:text-neon-blue transition-colors">Support</a>
+            <a href="#about" class="hover:text-neon-blue transition-colors">About</a>
+        </div>
+        
+        <div class="flex gap-4">
+            <span class="opacity-60">Static SPA • Three.js • GSAP</span>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/three-keyboard.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+/* Full-Viewport 3D RGB Keyboard Showcase - Custom Styles */
+
+/* Base styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+}
+
+/* Loading screen */
+#loading-screen {
+    background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+    transition: opacity 0.5s ease-out;
+}
+
+#loading-screen.fade-out {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.loading-spinner {
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+}
+
+/* Parallax background */
+#background-stars {
+    background: radial-gradient(ellipse at center, #0a0a0a 0%, #000000 70%);
+    overflow: hidden;
+}
+
+#background-stars::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(2px 2px at 20px 30px, #fff, rgba(255,255,255,0)) 0 0,
+        radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.5), rgba(255,255,255,0)) 0 0,
+        radial-gradient(1px 1px at 90px 40px, #fff, rgba(255,255,255,0)) 0 0,
+        radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.5), rgba(255,255,255,0)) 0 0,
+        radial-gradient(2px 2px at 160px 30px, #fff, rgba(255,255,255,0)) 0 0,
+        radial-gradient(1px 1px at 200px 70px, rgba(255,255,255,0.5), rgba(255,255,255,0)) 0 0,
+        radial-gradient(1px 1px at 230px 20px, #fff, rgba(255,255,255,0)) 0 0,
+        radial-gradient(2px 2px at 250px 90px, rgba(255,255,255,0.5), rgba(255,255,255,0)) 0 0;
+    background-repeat: repeat;
+    background-size: 250px 100px;
+    animation: animateStars 50s linear infinite;
+    opacity: 0.3;
+}
+
+@keyframes animateStars {
+    from { transform: translateY(0); }
+    to { transform: translateY(-100px); }
+}
+
+/* Canvas container */
+#canvas-container {
+    perspective: 1000px;
+}
+
+/* Control buttons */
+.control-btn {
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.control-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.4);
+}
+
+.control-btn.active {
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.7);
+    border-color: #00d4ff;
+}
+
+/* Fallback container */
+#fallback-container {
+    background: linear-gradient(135deg, #0a0a0a 0%, #000000 100%);
+}
+
+#fallback-image {
+    max-width: 90%;
+    max-height: 80%;
+    border-radius: 8px;
+    box-shadow: 0 20px 50px rgba(255, 0, 128, 0.3);
+    animation: float 6s ease-in-out infinite;
+}
+
+/* Error container */
+#error-container {
+    background: linear-gradient(135deg, #0a0a0a 0%, #000000 100%);
+}
+
+/* Animations */
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+    100% { transform: translateY(0px); }
+}
+
+/* Header elements */
+.logo {
+    text-shadow: 0 0 10px rgba(255, 0, 128, 0.5);
+}
+
+#cta-button {
+    box-shadow: 0 0 20px rgba(128, 0, 255, 0.4);
+    transition: all 0.3s ease;
+}
+
+#cta-button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(128, 0, 255, 0.6);
+}
+
+/* Footer */
+footer {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    header {
+        padding: 1rem;
+    }
+    
+    #cta-button {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+    }
+    
+    #control-panel {
+        bottom: 1rem;
+        right: 1rem;
+    }
+    
+    .control-btn {
+        padding: 0.75rem;
+    }
+    
+    footer {
+        padding: 1rem;
+        font-size: 0.75rem;
+    }
+    
+    footer a {
+        margin: 0 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .logo {
+        font-size: 1.2rem;
+    }
+    
+    #cta-button {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+    }
+    
+    footer .links {
+        display: none;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    
+    #background-stars::before {
+        animation: none;
+    }
+    
+    #fallback-image {
+        animation: none;
+    }
+}
+
+/* Focus styles for accessibility */
+button:focus, a:focus {
+    outline: 2px solid #00d4ff;
+    outline-offset: 2px;
+}
+
+/* Hidden elements for screen readers */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
